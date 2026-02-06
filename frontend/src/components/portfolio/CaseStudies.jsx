@@ -81,7 +81,7 @@ const CaseStudies = () => {
             transition={{ delay: 0.2 }}
             className="text-gray-400 max-w-2xl"
           >
-            Deep dives into challenging problems I've solved.
+            Deep dives into challenging problems I&apos;ve solved.
           </motion.p>
         </motion.div>
 
