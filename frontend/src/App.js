@@ -18,9 +18,11 @@ import Testimonials from "./components/portfolio/Testimonials";
 import Contact from "./components/portfolio/Contact";
 import Footer from "./components/portfolio/Footer";
 import CommandPalette from "./components/portfolio/CommandPalette";
+import MatrixRain from "./components/portfolio/animations/MatrixRain";
 
 function App() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [showMatrix, setShowMatrix] = useState(true);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -40,16 +42,27 @@ function App() {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mediaQuery.matches) {
       document.documentElement.style.setProperty("--animation-duration", "0.01ms");
+      setShowMatrix(false);
     }
+
+    const handleChange = (e) => {
+      setShowMatrix(!e.matches);
+    };
+
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white font-sans">
+      {/* Matrix Rain Background */}
+      {showMatrix && <MatrixRain opacity={0.02} />}
+
       {/* Navigation */}
       <Navbar onCommandPaletteOpen={() => setIsCommandPaletteOpen(true)} />
 
       {/* Main Content */}
-      <main>
+      <main className="relative z-10">
         <Hero />
         <About />
         <Skills />
