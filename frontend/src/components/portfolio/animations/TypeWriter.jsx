@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import React, { useState, useEffect, useRef } from "react";
 
 const TypeWriter = ({ 
   text, 
@@ -10,22 +9,23 @@ const TypeWriter = ({
   onComplete = () => {} 
 }) => {
   const [displayedText, setDisplayedText] = useState("");
-  const [isComplete, setIsComplete] = useState(false);
   const [showCursor, setShowCursor] = useState(true);
+  const timeoutRef = useRef(null);
+  const indexRef = useRef(0);
 
   useEffect(() => {
-    let timeout;
-    let currentIndex = 0;
+    // Reset on text change
+    setDisplayedText("");
+    indexRef.current = 0;
 
     const startTyping = () => {
-      if (currentIndex < text.length) {
-        timeout = setTimeout(() => {
-          setDisplayedText(text.slice(0, currentIndex + 1));
-          currentIndex++;
+      if (indexRef.current < text.length) {
+        timeoutRef.current = setTimeout(() => {
+          indexRef.current += 1;
+          setDisplayedText(text.slice(0, indexRef.current));
           startTyping();
         }, speed);
       } else {
-        setIsComplete(true);
         onComplete();
       }
     };
@@ -33,8 +33,10 @@ const TypeWriter = ({
     const delayTimeout = setTimeout(startTyping, delay);
 
     return () => {
-      clearTimeout(timeout);
       clearTimeout(delayTimeout);
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
     };
   }, [text, speed, delay, onComplete]);
 
