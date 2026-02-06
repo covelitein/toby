@@ -64,7 +64,9 @@ const CommandPalette = ({ isOpen, onClose }) => {
   }, [isOpen, filteredItems, selectedIndex, handleSelect, onClose]);
 
   useEffect(() => {
-    setSelectedIndex(0);
+    if (search !== "") {
+      setSelectedIndex(0);
+    }
   }, [search]);
 
   return (
