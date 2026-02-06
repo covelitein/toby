@@ -171,7 +171,7 @@ const Contact = () => {
                 className="mt-4 p-4 bg-green-900/20 border border-green-900/30 rounded-lg"
               >
                 <p className="text-green-400 text-sm font-mono">
-                  [SUCCESS] Message received. I'll get back to you soon!
+                  [SUCCESS] Message received. I&apos;ll get back to you soon!
                 </p>
               </motion.div>
             )}
