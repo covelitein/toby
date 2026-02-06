@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 
 const TypeWriter = ({ 
   text, 
@@ -10,35 +10,44 @@ const TypeWriter = ({
 }) => {
   const [displayedText, setDisplayedText] = useState("");
   const [showCursor, setShowCursor] = useState(true);
-  const timeoutRef = useRef(null);
-  const indexRef = useRef(0);
+  const [hasStarted, setHasStarted] = useState(false);
+  const animationRef = useRef(null);
+  const completedRef = useRef(false);
+
+  const animate = useCallback(() => {
+    let currentIndex = 0;
+    completedRef.current = false;
+
+    const type = () => {
+      if (currentIndex <= text.length && !completedRef.current) {
+        setDisplayedText(text.substring(0, currentIndex));
+        currentIndex++;
+        
+        if (currentIndex <= text.length) {
+          animationRef.current = setTimeout(type, speed);
+        } else {
+          completedRef.current = true;
+          onComplete();
+        }
+      }
+    };
+
+    // Start typing after delay
+    animationRef.current = setTimeout(type, delay);
+  }, [text, speed, delay, onComplete]);
 
   useEffect(() => {
-    // Reset on text change
-    setDisplayedText("");
-    indexRef.current = 0;
-
-    const startTyping = () => {
-      if (indexRef.current < text.length) {
-        timeoutRef.current = setTimeout(() => {
-          indexRef.current += 1;
-          setDisplayedText(text.slice(0, indexRef.current));
-          startTyping();
-        }, speed);
-      } else {
-        onComplete();
-      }
-    };
-
-    const delayTimeout = setTimeout(startTyping, delay);
+    if (!hasStarted) {
+      setHasStarted(true);
+      animate();
+    }
 
     return () => {
-      clearTimeout(delayTimeout);
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
+      if (animationRef.current) {
+        clearTimeout(animationRef.current);
       }
     };
-  }, [text, speed, delay, onComplete]);
+  }, [animate, hasStarted]);
 
   // Blinking cursor
   useEffect(() => {
