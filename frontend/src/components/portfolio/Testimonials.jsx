@@ -124,7 +124,7 @@ const Testimonials = () => {
                 className="mt-4 mb-6"
               >
                 <p className="text-gray-300 leading-relaxed italic">
-                  "{testimonial.quote}"
+                  &ldquo;{testimonial.quote}&rdquo;
                 </p>
               </motion.blockquote>
 
