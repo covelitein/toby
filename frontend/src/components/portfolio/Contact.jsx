@@ -65,7 +65,7 @@ const Contact = () => {
             Get In Touch
           </h2>
           <p className="text-gray-400 max-w-lg mx-auto">
-            Have a project in mind or want to discuss opportunities? I'd love to hear
+            Have a project in mind or want to discuss opportunities? I&apos;d love to hear
             from you.
           </p>
         </motion.div>
