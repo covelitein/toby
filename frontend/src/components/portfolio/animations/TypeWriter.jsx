@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 
 const TypeWriter = ({ 
   text, 
@@ -10,52 +10,42 @@ const TypeWriter = ({
 }) => {
   const [displayedText, setDisplayedText] = useState("");
   const [showCursor, setShowCursor] = useState(true);
-  const [hasStarted, setHasStarted] = useState(false);
-  const animationRef = useRef(null);
-  const completedRef = useRef(false);
-
-  const animate = useCallback(() => {
-    let currentIndex = 0;
-    completedRef.current = false;
-
-    const type = () => {
-      if (currentIndex <= text.length && !completedRef.current) {
-        setDisplayedText(text.substring(0, currentIndex));
-        currentIndex++;
-        
-        if (currentIndex <= text.length) {
-          animationRef.current = setTimeout(type, speed);
-        } else {
-          completedRef.current = true;
-          onComplete();
-        }
-      }
-    };
-
-    // Start typing after delay
-    animationRef.current = setTimeout(type, delay);
-  }, [text, speed, delay, onComplete]);
 
   useEffect(() => {
-    if (!hasStarted) {
-      setHasStarted(true);
-      animate();
-    }
+    let isMounted = true;
+    let timeoutId = null;
+    let index = 0;
+    
+    setDisplayedText("");
 
-    return () => {
-      if (animationRef.current) {
-        clearTimeout(animationRef.current);
+    const typeNextChar = () => {
+      if (!isMounted) return;
+      
+      if (index < text.length) {
+        index++;
+        setDisplayedText(text.slice(0, index));
+        timeoutId = setTimeout(typeNextChar, speed);
+      } else {
+        onComplete();
       }
     };
-  }, [animate, hasStarted]);
+
+    // Start after delay
+    timeoutId = setTimeout(typeNextChar, delay);
+
+    return () => {
+      isMounted = false;
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, [text, speed, delay]); // Removed onComplete from deps to avoid re-triggers
 
   // Blinking cursor
   useEffect(() => {
     if (!cursor) return;
-    const cursorInterval = setInterval(() => {
-      setShowCursor((prev) => !prev);
+    const interval = setInterval(() => {
+      setShowCursor(prev => !prev);
     }, 530);
-    return () => clearInterval(cursorInterval);
+    return () => clearInterval(interval);
   }, [cursor]);
 
   return (
